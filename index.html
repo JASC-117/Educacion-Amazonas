@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amazon Blog — Intranet Académica & Portal Educativo</title>
+  <!-- Ícono de la pestaña del navegador (Favicon: Libro abierto con hoja amazónica) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='58' fill='%230b2518'/%3E%3Cpath d='M36 30 L42 36 L36 42 L30 36 Z' fill='%23d9f99d'/%3E%3Ccircle cx='47' cy='27' r='2.5' fill='%23d9f99d'/%3E%3Cpath d='M22 46 L53 52 L53 84 L22 77 Z' fill='%23ffffff' stroke='%2384cc16' stroke-width='4.5' stroke-linejoin='round'/%3E%3Cpath d='M98 46 L67 52 L67 84 L98 77 Z' fill='%23ffffff' stroke='%2384cc16' stroke-width='4.5' stroke-linejoin='round'/%3E%3Cpath d='M16 53 L16 83 L53 91 C56 97 64 97 67 91 L104 83 L104 53' fill='none' stroke='%2384cc16' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M60 31 C45 43 44 63 60 72 C76 63 75 43 60 31 Z' fill='%2384cc16' stroke='%230b2518' stroke-width='3.5'/%3E%3Cpath d='M60 37 L60 85' stroke='%23bef264' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <!-- Tailwind CS-->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            selva: {
+              50: '#f3faf5',
+              100: '#e2f4e8',
+              200: '#c5e8d1',
+              300: '#97d5af',
+              400: '#60ba86',
+              500: '#399e66',
+              600: '#287f50',
+              700: '#216542',
+              800: '#1c5136',
+              900: '#17432d',
+              950: '#0b2518',
+            },
+            amazonia: {
+              gold: '#d4a338',
+              cream: '#fbfdf9'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Fondo blanco marfil con patrón SVG de hojitas amazónicas muy tenues */
+    .amazon-leaf-bg {
+      background-color: hwb(123 17% 29%);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23216542' stroke-opacity='0.06' stroke-width='1.3'%3E%3Cpath d='M25 45 C25 22, 52 15, 58 15 C58 28, 48 48, 25 45 Z'/%3E%3Cpath d='M25 45 L52 20'/%3E%3Cpath d='M88 92 C72 86, 70 64, 74 58 C86 62, 98 76, 88 92 Z'/%3E%3Cpath d='M88 92 L76 64'/%3E%3Cpath d='M18 98 C14 88, 24 80, 30 80 C30 88, 24 96, 18 98 Z'/%3E%3Cpath d='M92 28 C98 20, 108 24, 108 30 C102 34, 94 32, 92 28 Z'/%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat;
+    }
+
+    /* Transiciones suaves de vista */
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Barra de desplazamiento limpia */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f3f3fa;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #97d5af;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #399e66;
+    }
+  </style>
+</head>
+<body class="amazon-leaf-bg text-slate-800 font-sans antialiased min-h-screen selection:bg-selva-200 selection:text-selva-950">
+
+  <!-- Notificación Toast Flotante -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 bg-selva-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-selva-700 text-sm font-medium">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+    <span id="toast-message">Acción realizada correctamente</span>
+  </div>
+
+  <!-- =========================================================
+       VISTA 1: PANTALLA DE ACCESO (LOGIN ESTUDIANTIL)
+       ========================================================= -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8">
+    <div class="w-full max-w-6xl bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl border border-selva-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+
+      <!-- Columna Izquierda: Identidad Amazónica, Carrusel 2.5s y Beneficios -->
+      <div class="lg:col-span-6 bg-gradient-to-br from-selva-950 via-selva-900 to-selva-800 text-white p-6 sm:p-9 flex flex-col justify-between relative overflow-hidden">
+        <!-- Decoración sutil de hojas en el panel oscuro -->
+        <svg class="absolute -right-12 -bottom-12 w-72 h-72 text-selva-400/10 pointer-events-none" viewBox="0 0 200 200" fill="currentColor">
+          <path d="M100 15 C45 30, 20 85, 35 155 C95 165, 155 125, 175 45 C145 25, 120 12, 100 15 Z" />
+        </svg>
+
+        <!-- Encabezado con Emblema y Marca Centrada (INTRANET encima de Amazon Blog) -->
+          <div class="relative z-10 flex items-center gap-3.5">
+          <div class="w-14 h-14 rounded-full bg-selva-950 flex items-center justify-center shadow-lg border-2 border-lime-400/50 shrink-0 overflow-hidden">
+            <svg class="w-12 h-12" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="60" cy="60" r="58" fill="#0b2518" />
+              <!-- Destellos -->
+              <path d="M36 27 L38.5 33.5 L45 36 L38.5 38.5 L36 45 L33.5 38.5 L27 36 L33.5 33.5 Z" fill="#d9f99d" />
+              <path d="M48 22 L49.3 25.2 L52.5 26.5 L49.3 27.8 L48 31 L46.7 27.8 L43.5 26.5 L46.7 25.2 Z" fill="#d9f99d" />
+              <!-- Páginas del libro abierto -->
+              <path d="M24 46 C36 47 46 50 54 55 L54 83 C46 78 36 75 24 74 Z" fill="#ffffff" stroke="#84cc16" stroke-width="4" stroke-linejoin="round" />
+              <path d="M96 46 C84 47 74 50 66 55 L66 83 C74 78 84 75 96 74 Z" fill="#ffffff" stroke="#84cc16" stroke-width="4" stroke-linejoin="round" />
+              <!-- Base y lomo del libro -->
+              <path d="M17 53 L17 82 C32 84 44 87 52 91 C55 97 65 97 68 91 C76 87 88 84 103 82 L103 53" stroke="#84cc16" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+              <!-- Hoja amazónica central -->
+              <path d="M60 31 C45 43 44 63 60 72 C76 63 75 43 60 31 Z" fill="#84cc16" stroke="#0b2518" stroke-width="3.5" stroke-linejoin="round" />
+              <path d="M51 48 L56 51 M49 57 L55 59 M69 48 L64 51 M71 57 L65 59" stroke="#0b2518" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M60 36 L60 85" stroke="#bef264" stroke-width="3.5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="flex flex-col items-center text-center">
+            <span class="text-[11px] font-extrabold tracking-[0.28em] uppercase text-selva-300 leading-none mb-1">
+              INTRANET
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-none">
+              Amazon <span class="text-selva-300">Blog</span>
+            </h1>
+          </div>
+        </div>
+
+        <!-- Titular e Información + Carrusel Interactivo -->
+        <div class="relative z-10 my-6 space-y-5">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight text-white">
+              Innovación Juvenil <span class="text-selva-300">Bagua Amazonas</span>
+            </h2>
+            <p class="mt-2 text-sm text-selva-100/85 leading-relaxed">
+              Plataforma educativa intercultural integrada: gestiona tus asignaturas, revisa tus calificaciones, controla tus pagos y comparte publicaciones académicas.
+            </p>
+          </div>
+
+          <!-- Carrusel de Imágenes (Cambio automático cada 2.5s + flechas manuales) -->
+          <div class="relative rounded-2xl overflow-hidden border border-white/15 shadow-xl bg-selva-950/60 group">
+            <div id="carousel-track" class="relative h-48 sm:h-56 w-full">
+              <!-- Slide 1: Campus Fabiola / Bagua -->
+              <div class="carousel-slide absolute inset-0 transition-opacity duration-500 opacity-100">
+                <img
+                  src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0pZ8dBJQ1LszHiJNjAx9q5Zq4Yv9OtWm4Vae4qy6RH1LPTJKLve2xM71-&s=10"
+                  alt="Campus Universitario Bagua"
+                  onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22450%22><rect width=%22800%22 height=%22450%22 fill=%22%2317432d%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%23c5e8d1%22 font-family=%22sans-serif%22 font-size=%2224%22 text-anchor=%22middle%22>Campus Universitario · Bagua Amazonas</text></svg>';"
+                  class="w-full h-full object-cover"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-selva-950/90 via-selva-950/25 to-transparent"></div>
+                <div class="absolute bottom-3 left-4 right-16">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-selva-500/80 text-white mb-1">Campus Bagua</span>
+                  <p class="text-sm font-bold text-white">Universidad Intercultural</p>
+                </div>
+              </div>
+
+              <!-- Slide 2: Biodiversidad de la Amazonía -->
+              <div class="carousel-slide absolute inset-0 transition-opacity duration-500 opacity-0 pointer-events-none">
+                <img
+                  src="https://content.nationalgeographic.com.es/medio/2022/09/16/selva-tropical-amazonica-ecuador_135ea5a5_1280x853.jpg"
+                  alt="Naturaleza de la Amazonía"
+                  onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22450%22><rect width=%22800%22 height=%22450%22 fill=%22%231c5136%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%23c5e8d1%22 font-family=%22sans-serif%22 font-size=%2224%22 text-anchor=%22middle%22>Biodiversidad Amazónica · Investigación</text></svg>';"
+                  class="w-full h-full object-cover"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-selva-950/90 via-selva-950/25 to-transparent"></div>
+                <div class="absolute bottom-3 left-4 right-16">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-600/80 text-white mb-1">Amazonía Viva</span>
+                  <p class="text-sm font-bold text-white">Conservación y Saberes de Nuestra Selva</p>
+                </div>
+              </div>
+
+              <!-- Slide 3: Producción y Bio-innovación Amazónica -->
+              <div class="carousel-slide absolute inset-0 transition-opacity duration-500 opacity-0 pointer-events-none">
+                <img
+                  src="https://perufoto.com/wp-content/uploads/2018/08/CIUDAD-DE-BAGUA.jpg"
+                  alt="Emprendimientos de recursos naturales de la Amazonía"
+
+                  onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22450%22><rect width=%22800%22 height=%22450%22 fill=%22%23216542%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%23c5e8d1%22 font-family=%22sans-serif%22 font-size=%2224%22 text-anchor=%22middle%22>Agroindustria y Bio-innovación Amazónica</text></svg>';"
+                  class="w-full h-full object-cover"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-selva-950/90 via-selva-950/25 to-transparent"></div>
+                <div class="absolute bottom-3 left-4 right-16">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-600/85 text-white mb-1">Bio-Innovación</span>
+                  <p class="text-sm font-bold text-white">Cacao, Café y Emprendimiento Sostenible</p>
+                </div>
+              </div>
+
+              <!-- Slide 4: Aula Universitaria y Laboratorio -->
+              <div class="carousel-slide absolute inset-0 transition-opacity duration-500 opacity-0 pointer-events-none">
+                <img
+                  src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSq_BqVvvPXwZIVNt6M382XXC1d7Q11ZgvIuL1AERfM7NRv-CsSSza1G_0&s=10"
+                  alt="Aula Universitaria"
+                  onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22450%22><rect width=%22800%22 height=%22450%22 fill=%22%2317432d%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%23c5e8d1%22 font-family=%22sans-serif%22 font-size=%2224%22 text-anchor=%22middle%22>Aulas y Talleres Académicos</text></svg>';"
+                  class="w-full h-full object-cover"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-selva-950/90 via-selva-950/25 to-transparent"></div>
+                <div class="absolute bottom-3 left-4 right-16">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-selva-500/80 text-white mb-1">Aula Virtual</span>
+                  <p class="text-sm font-bold text-white">Formación Profesional de Excelencia</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Flechas Manuales Izquierda / Derecha -->
+            <button type="button" id="carousel-prev" aria-label="Imagen anterior" class="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-selva-950/75 hover:bg-selva-700 text-white flex items-center justify-center border border-white/20 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <button type="button" id="carousel-next" aria-label="Imagen siguiente" class="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-selva-950/75 hover:bg-selva-700 text-white flex items-center justify-center border border-white/20 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+
+            <!-- Indicadores de Posición -->
+            <div id="carousel-dots" class="absolute bottom-3 right-3 z-20 flex items-center gap-1.5">
+              <button type="button" data-slide="0" aria-label="Diapositiva 1" class="w-2.5 h-2.5 rounded-full bg-white transition-all"></button>
+              <button type="button" data-slide="1" aria-label="Diapositiva 2" class="w-2 h-2 rounded-full bg-white/45 hover:bg-white/80 transition-all"></button>
+              <button type="button" data-slide="2" aria-label="Diapositiva 3" class="w-2 h-2 rounded-full bg-white/45 hover:bg-white/80 transition-all"></button>
+              <button type="button" data-slide="3" aria-label="Diapositiva 4" class="w-2 h-2 rounded-full bg-white/45 hover:bg-white/80 transition-all"></button>
+            </div>
+          </div>
+
+          <!-- Tarjetas de Características -->
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-white/10 backdrop-blur-xs rounded-2xl p-3 border border-white/10">
+              <p class="font-bold text-selva-300">Gestión Estudiantil</p>
+              <p class="text-selva-100/80 mt-0.5">Notas, créditos y récord en tiempo real.</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-xs rounded-2xl p-3 border border-white/10">
+              <p class="font-bold text-selva-300">Aula Virtual</p>
+              <p class="text-selva-100/80 mt-0.5">Sílabos, materiales y control de asistencia.</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-xs rounded-2xl p-3 border border-white/10">
+              <p class="font-bold text-selva-300">Control de Pagos</p>
+              <p class="text-selva-100/80 mt-0.5">Pensiones, matrícula y boletas digitales.</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-xs rounded-2xl p-3 border border-white/10">
+              <p class="font-bold text-selva-300">Conocimientos Amazónicos</p>
+              <p class="text-selva-100/80 mt-0.5">Blog educativo y biblioteca intercultural.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pie del Panel Izquierdo -->
+        <div class="relative z-10 pt-3 border-t border-white/15 flex items-center justify-between text-xs text-selva-200">
+          <span>Sede Académica · Bagua, Amazonas</span>
+          <span class="font-semibold text-selva-300">Ciclo 2026-II</span>
+        </div>
+      </div>
+
+      <!-- Columna Derecha: Formulario de Inicio de Sesión -->
+      <div class="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-center bg-white">
+        <div class="max-w-md w-full mx-auto">
+          <!-- Título Centrado, Grande y en Negrita -->
+          <div class="text-center mb-6">
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-selva-900 tracking-tight">
+              Iniciar Sesión
+            </h2>
+            <p class="text-sm text-slate-500 mt-1.5">
+              Completa tus datos académicos para ingresar a la intranet
+            </p>
+          </div>
+
+          <form id="login-form" class="space-y-4">
+            <!-- Nombre Completo -->
+            <div>
+              <label for="login-fullname" class="block text-xs font-semibold uppercase tracking-wider text-selva-900 mb-1.5">
+                Nombre completo del estudiante
+              </label>
+              <input
+                type="text"
+                id="login-fullname"
+                required
+                placeholder="Ejm. Juan Antonio Sanchez Cabanillas"
+                class="w-full px-4 py-2.5 rounded-xl border border-selva-200 bg-selva-50/50 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-selva-500 focus:border-selva-500 transition"
+              />
+            </div>
+
+            <!-- Cuenta / Correo Institucional y Código -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="login-email" class="block text-xs font-semibold uppercase tracking-wider text-selva-900 mb-1.5">
+                  Cuenta / Correo institucional
+                </label>
+                <input
+                  type="email"
+                  id="login-email"
+                  required
+                  placeholder="estudiante@gmail.com.edu.pe"
+                  class="w-full px-4 py-2.5 rounded-xl border border-selva-200 bg-selva-50/50 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-selva-500 focus:border-selva-500 transition"
+                />
+              </div>
+
+              <div>
+                <label for="login-code" class="block text-xs font-semibold uppercase tracking-wider text-selva-900 mb-1.5">
+                  Código de estudiante
+                </label>
+                <input
+                  type="text"
+                  id="login-code"
+                  required
+                  placeholder="Ej. 2026104582"
+                  class="w-full px-4 py-2.5 rounded-xl border border-selva-200 bg-selva-50/50 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-selva-500 focus:border-selva-500 transition"
+                />
+              </div>
+            </div>
+
+            <!-- Carrera Profesional (6 Carreras) -->
+            <div>
+              <label for="login-career" class="block text-xs font-semibold uppercase tracking-wider text-selva-900 mb-1.5">
+                Carrera profesional
+              </label>
+              <select
+                id="login-career"
+                required
+                class="w-full px-4 py-2.5 rounded-xl border border-selva-200 bg-selva-50/50 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-selva-500 focus:border-selva-500 transition"
+              >
+                <option value="Ingeniería Civil">Ingeniería Civil</option>
+                <option value="Enfermería">Enfermería</option>
+                <option value="Biotecnología">Biotecnología</option>
+                <option value="Administración de Empresas">Administración de Empresas</option>
+                <option value="Educación Tecnológica">Educación Tecnológica</option>
+                <option value="Derecho">Derecho</option>
+              </select>
+            </div>
+
+            <!-- Contraseña -->
+            <div>
+              <label for="login-password" class="block text-xs font-semibold uppercase tracking-wider text-selva-900 mb-1.5">
+                Contraseña
+              </label>
+              <input
+                type="password"
+                id="login-password"
+                required
+                placeholder="••••••••"
+                class="w-full px-4 py-2.5 rounded-xl border border-selva-200 bg-selva-50/50 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-selva-500 focus:border-selva-500 transition"
+              />
+            </div>
+
+            <!-- Botón Principal -->
+            <button
+              type="submit"
+              class="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-selva-800 to-selva-600 hover:from-selva-900 hover:to-selva-700 text-white font-bold text-sm shadow-lg shadow-selva-700/25 transition transform active:scale-[0.99] cursor-pointer"
+            >
+              Ingresar a la Intranet Amazon Blog
+            </button>
+          </form>
+
+          <!-- Acceso Rápido Demo para Exposición -->
+          <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <span>¿Deseas probar rápidamente la plataforma?</span>
+            <button
+              type="button"
+              id="demo-login-btn"
+              class="px-3.5 py-2 rounded-xl bg-selva-100 hover:bg-selva-200 text-selva-900 font-semibold transition cursor-pointer"
+            >
+              Ingreso Rápido Demo
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VISTA 2: INTRANET ESTUDIANTIL AMAZON BLOG
+       ========================================================= -->
+  <div id="portal-app" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Barra Superior Móvil -->
+    <header class="lg:hidden sticky top-0 z-30 bg-selva-900 text-white px-4 py-3 flex items-center justify-between shadow-md">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-full bg-selva-950 border border-lime-400/50 flex items-center justify-center overflow-hidden">
+          <svg class="w-9 h-9" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="60" r="58" fill="#0b2518" />
+            <path d="M36 27 L38.5 33.5 L45 36 L38.5 38.5 L36 45 L33.5 38.5 L27 36 L33.5 33.5 Z" fill="#d9f99d" />
+            <path d="M24 46 C36 47 46 50 54 55 L54 83 C46 78 36 75 24 74 Z" fill="#ffffff" stroke="#84cc16" stroke-width="4" stroke-linejoin="round" />
+            <path d="M96 46 C84 47 74 50 66 55 L66 83 C74 78 84 75 96 74 Z" fill="#ffffff" stroke="#84cc16" stroke-width="4" stroke-linejoin="round" />
+            <path d="M17 53 L17 82 C32 84 44 87 52 91 C55 97 65 97 68 91 C76 87 88 84 103 82 L103 53" stroke="#84cc16" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M60 31 C45 43 44 63 60 72 C76 63 75 43 60 31 Z" fill="#84cc16" stroke="#0b2518" stroke-width="3.5" stroke-linejoin="round" />
+            <path d="M60 36 L60 85" stroke="#bef264" stroke-width="3.5" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="flex flex-col items-center leading-none">
+          <span class="text-[9px] font-extrabold tracking-[0.22em] text-selva-300 uppercase">INTRANET</span>
+          <span class="font-extrabold text-base">Amazon <span class="text-selva-300">Blog</span></span>
+        </div>
+      </div>
+      <button id="mobile-menu-btn" type="button" class="p-2 rounded-xl bg-selva-800 hover:bg-selva-700 text-white">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </header>
+
+
+    <!-- Fondo Oscuro para Menú Móvil -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-selva-950/60 z-30 hidden lg:hidden"></div>
+
+    <!-- Barra Lateral de Navegación -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-selva-900 text-white flex flex-col justify-between p-5 transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-2xl">
+      <div>
+        <!-- Logo Centrado INTRANET / Amazon Blog -->
+        <div class="flex items-center gap-3 pb-5 border-b border-selva-800">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-selva-400 to-selva-600 flex items-center justify-center shadow-md shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21c-4.5-3.2-7-7.4-7-11.5C5 5.4 8.1 3 12 3s7 2.4 7 6.5c0 4.1-2.5 8.3-7 11.5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21V9m0 5l3.5-3.5M12 12L8.5 8.5" />
+            </svg>
+          </div>
+          <div class="flex flex-col items-center">
+            <span class="text-[10px] font-extrabold tracking-[0.26em] text-selva-300 uppercase leading-none mb-1">INTRANET</span>
+            <span class="text-xl font-extrabold tracking-tight leading-none">Amazon <span class="text-selva-300">Blog</span></span>
+          </div>
+        </div>
+
+        <!-- Tarjeta Resumen del Estudiante -->
+        <div class="my-4 p-3.5 rounded-2xl bg-selva-800/80 border border-selva-700/80">
+          <div class="flex items-center gap-3">
+            <div id="sidebar-avatar" class="w-10 h-10 rounded-xl bg-selva-500 text-white font-extrabold flex items-center justify-center text-sm shrink-0">
+              MF
+            </div>
+            <div class="min-w-0">
+              <p id="sidebar-name" class="text-sm font-bold text-white truncate">Estudiante</p>
+              <p id="sidebar-code" class="text-xs text-selva-300 font-mono">Cód: 2026104582</p>
+            </div>
+          </div>
+          <p id="sidebar-career" class="mt-2.5 text-[11px] font-medium text-selva-100 bg-selva-900/70 px-2.5 py-1 rounded-lg truncate">
+            Ingeniería Civil
+          </p>
+        </div>
+
+        <!-- Menú de Navegación -->
+        <nav class="space-y-1.5 mt-2">
+          <button type="button" data-section="dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-selva-600 text-white shadow-sm transition cursor-pointer">
+            <span>🏠</span>
+            <span>Inicio / Panel Principal</span>
+          </button>
+          <button type="button" data-section="classes" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-selva-100 hover:bg-selva-800 transition cursor-pointer">
+            <span>📚</span>
+            <span>Mis Clases y Aula Virtual</span>
+          </button>
+          <button type="button" data-section="grades" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-selva-100 hover:bg-selva-800 transition cursor-pointer">
+            <span>📊</span>
+            <span>Mis Notas y Récord</span>
+          </button>
+          <button type="button" data-section="payments" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-selva-100 hover:bg-selva-800 transition cursor-pointer">
+            <span>💳</span>
+            <span>Mis Pagos y Boletas</span>
+          </button>
+          <button type="button" data-section="blog" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-selva-100 hover:bg-selva-800 transition cursor-pointer">
+            <span>🌿</span>
+            <span>Amazon Blog & Biblioteca</span>
+          </button>
+          <button type="button" data-section="profile" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-selva-100 hover:bg-selva-800 transition cursor-pointer">
+            <span>🪪</span>
+            <span>Mi Perfil Editable</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Cerrar Sesión -->
+      <div class="pt-4 border-t border-selva-800">
+        <button type="button" id="logout-btn" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-200 text-xs font-bold border border-red-400/20 transition cursor-pointer">
+          <span>Cerrar Sesión</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+      <!-- Cabecera Dinámica -->
+      <div class="bg-white/90 backdrop-blur-xs rounded-3xl p-5 sm:p-6 border border-selva-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-selva-600">Sede Bagua · Amazonas</span>
+          <h2 id="page-title" class="text-2xl font-extrabold text-selva-950 mt-0.5">Panel Principal del Estudiante</h2>
+          <p id="page-subtitle" class="text-sm text-slate-500">Bienvenido a tu ecosistema académico intercultural.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="px-3.5 py-2 rounded-2xl bg-selva-50 border border-selva-200 text-xs">
+            <span class="text-slate-500 block">Estado Académico</span>
+            <span class="font-bold text-selva-800">● Matriculado 2026-II</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================
+           SECCIÓN 1: DASHBOARD / INICIO
+           ===================================================== -->
+      <section id="section-dashboard" class="portal-section fade-in space-y-6">
+        <!-- Tarjetas KPI -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white rounded-3xl p-5 border border-selva-200/80 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Promedio Ponderado</span>
+            <p id="kpi-average" class="text-3xl font-extrabold text-selva-800 mt-1">16.40</p>
+            <span class="inline-block mt-2 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">Rendimiento Sobresaliente</span>
+          </div>
+          <div class="bg-white rounded-3xl p-5 border border-selva-200/80 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Cursos Matriculados</span>
+            <p id="kpi-courses" class="text-3xl font-extrabold text-selva-800 mt-1">5</p>
+            <span class="inline-block mt-2 text-xs font-semibold text-selva-700 bg-selva-50 px-2.5 py-0.5 rounded-full">20 Créditos Activos</span>
+          </div>
+          <div class="bg-white rounded-3xl p-5 border border-selva-200/80 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Asistencia General</span>
+            <p id="kpi-attendance" class="text-3xl font-extrabold text-selva-800 mt-1">94%</p>
+            <span class="inline-block mt-2 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">Sin riesgo de inhabilitación</span>
+          </div>
+          <div class="bg-white rounded-3xl p-5 border border-selva-200/80 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Estado de Pagos</span>
+            <p id="kpi-payments" class="text-3xl font-extrabold text-amber-600 mt-1">1 Pendiente</p>
+            <span class="inline-block mt-2 text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full">Cuota 03 · Vence 15 Dic</span>
+          </div>
+        </div>
+
+        <!-- Accesos Rápidos + Resumen de Clases de Hoy -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-selva-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-lg text-selva-950">Asignaturas del Ciclo Actual</h3>
+              <button type="button" onclick="switchSection('classes')" class="text-xs font-bold text-selva-700 hover:underline cursor-pointer">Ver Aula Virtual →</button>
+            </div>
+            <div id="dashboard-courses-list" class="space-y-3"></div>
+          </div>
+
+          <div class="lg:col-span-5 bg-white rounded-3xl p-6 border border-selva-200/80 shadow-sm flex flex-col justify-between">
+            <div>
+              <h3 class="font-bold text-lg text-selva-950 mb-3">Avisos Institucionales</h3>
+              <div class="space-y-3 text-sm">
+                <div class="p-3.5 rounded-2xl bg-selva-50 border border-selva-200/70">
+                  <p class="font-bold text-selva-900">🌿 Feria de Innovación Juvenil Amazónica</p>
+                  <p class="text-xs text-slate-600 mt-1">Presentación de proyectos web educativos y bio-emprendimientos en el auditorio central de Bagua.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/70">
+                  <p class="font-bold text-amber-900">📅 Cierre de Evaluaciones Parciales</p>
+                  <p class="text-xs text-slate-600 mt-1">Verifica tus calificaciones registradas y descarga tu boleta de notas desde la sección Mis Notas.</p>
+                </div>
+              </div>
+            </div>
+            <button type="button" onclick="switchSection('blog')" class="mt-5 w-full py-2.5 px-4 rounded-xl bg-selva-800 hover:bg-selva-900 text-white text-xs font-bold transition cursor-pointer">
+              Explorar Publicaciones en Amazon Blog
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SECCIÓN 2: MIS CLASES Y AULA VIRTUAL
+           ===================================================== -->
+      <section id="section-classes" class="portal-section hidden fade-in space-y-5">
+        <div id="classes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </section>
+
+      <!-- =====================================================
+           SECCIÓN 3: MIS NOTAS Y RÉCORD ACADÉMICO
+           ===================================================== -->
+      <section id="section-grades" class="portal-section hidden fade-in space-y-5">
+        <div class="bg-white rounded-3xl p-6 border border-selva-200/80 shadow-sm overflow-hidden">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <h3 class="font-bold text-lg text-selva-950">Boleta de Calificaciones — Ciclo 2026-II</h3>
+              <p class="text-xs text-slate-500">Escala vigesimal (00 a 20) · Nota mínima aprobatoria: 11</p>
+            </div>
+            <div class="px-4 py-2 rounded-2xl bg-selva-900 text-white text-sm font-bold">
+              Promedio General: <span id="grades-table-avg" class="text-selva-300">16.40</span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-selva-50 text-selva-900 border-b border-selva-200">
+                  <th class="py-3 px-4 font-bold rounded-tl-xl">Asignatura</th>
+                  <th class="py-3 px-4 font-bold text-center">Créd.</th>
+                  <th class="py-3 px-4 font-bold text-center">Parcial 1</th>
+                  <th class="py-3 px-4 font-bold text-center">Parcial 2</th>
+                  <th class="py-3 px-4 font-bold text-center">Prácticas</th>
+                  <th class="py-3 px-4 font-bold text-center">Promedio</th>
+                  <th class="py-3 px-4 font-bold text-center rounded-tr-xl">Estado</th>
+                </tr>
+              </thead>
+              <tbody id="grades-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SECCIÓN 4: MIS PAGOS Y BOLETAS
+           ===================================================== -->
+      <section id="section-payments" class="portal-section hidden fade-in space-y-5">
+        <div class="bg-white rounded-3xl p-6 border border-selva-200/80 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <h3 class="font-bold text-lg text-selva-950">Estado de Cuenta y Pensiones</h3>
+              <p class="text-xs text-slate-500">Simulación de pago en línea y emisión de comprobante electrónico</p>
+            </div>
+          </div>
+          <div id="payments-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SECCIÓN 5: AMAZON BLOG & BIBLIOTECA DIGITAL
+           ===================================================== -->
+      <section id="section-blog" class="portal-section hidden fade-in space-y-6">
+        <!-- Buscador y Formulario para Publicar en el Blog -->
+        <div class="bg-white rounded-3xl p-6 border border-selva-200/80 shadow-sm space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-lg text-selva-950">Amazon Blog · Recursos y Artículos Estudiantiles</h3>
+              <p class="text-xs text-slate-500">Comparte investigaciones, guías de estudio y saberes de Bagua y la Amazonía.</p>
+            </div>
+            <input
+              type="text"
+              id="blog-search"
+              placeholder="Buscar artículo o tema..."
+              class="px-4 py-2 rounded-xl border border-selva-200 bg-selva-50/50 text-sm focus:outline-none focus:ring-2 focus:ring-selva-500"
+            />
+          </div>
+
+          <form id="blog-form" class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-3 border-t border-slate-100">
+            <input
+              type="text"
+              id="blog-title"
+              required
+              placeholder="Título de tu publicación educativa..."
+              class="md:col-span-4 px-3.5 py-2.5 rounded-xl border border-selva-200 text-sm focus:outline-none focus:ring-2 focus:ring-selva-500"
+            />
+            <select
+              id="blog-category"
+              class="md:col-span-3 px-3.5 py-2.5 rounded-xl border border-selva-200 text-sm focus:outline-none focus:ring-2 focus:ring-selva-500"
+            >
+              <option value="Investigación Amazónica">Investigación Amazónica</option>
+              <option value="Guía de Estudio">Guía de Estudio</option>
+              <option value="Innovación Juvenil">Innovación Juvenil</option>
+              <option value="Biblioteca Digital">Biblioteca Digital</option>
+            </select>
+            <input
+              type="text"
+              id="blog-summary"
+              required
+              placeholder="Resumen breve del recurso o artículo..."
+              class="md:col-span-3 px-3.5 py-2.5 rounded-xl border border-selva-200 text-sm focus:outline-none focus:ring-2 focus:ring-selva-500"
+            />
+            <button
+              type="submit"
+              class="md:col-span-2 py-2.5 px-4 rounded-xl bg-selva-700 hover:bg-selva-800 text-white font-bold text-xs transition cursor-pointer"
+            >
+              + Publicar
+            </button>
+          </form>
+        </div>
+
+        <div id="blog-posts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </section>
+
+      <!-- =====================================================
+           SECCIÓN 6: MI PERFIL EDITABLE & CARNÉ DIGITAL
+           ===================================================== -->
+      <section id="section-profile" class="portal-section hidden fade-in">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Formulario de Edición -->
+          <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-selva-200/80 shadow-sm">
+            <h3 class="font-bold text-lg text-selva-950 mb-4">Editar Datos del Estudiante</h3>
+            <form id="profile-form" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase text-selva-900 mb-1">Nombre completo</label>
+                <input type="text" id="prof-name" required class="w-full px-4 py-2.5 rounded-xl border border-selva-200 text-sm" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold uppercase text-selva-900 mb-1">Correo institucional</label>
+                  <input type="email" id="prof-email" required class="w-full px-4 py-2.5 rounded-xl border border-selva-200 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold uppercase text-selva-900 mb-1">Código universitario</label>
+                  <input type="text" id="prof-code" required class="w-full px-4 py-2.5 rounded-xl border border-selva-200 text-sm" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold uppercase text-selva-900 mb-1">Carrera profesional</label>
+                  <select id="prof-career" class="w-full px-4 py-2.5 rounded-xl border border-selva-200 text-sm">
+                    <option value="Ingeniería Civil">Ingeniería Civil</option>
+                    <option value="Enfermería">Enfermería</option>
+                    <option value="Biotecnología">Biotecnología</option>
+                    <option value="Administración de Empresas">Administración de Empresas</option>
+                    <option value="Educación Tecnológica">Educación Tecnológica</option>
+                    <option value="Derecho">Derecho</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold uppercase text-selva-900 mb-1">Teléfono / Ciudad</label>
+                  <input type="text" id="prof-city" value="Bagua, Amazonas" class="w-full px-4 py-2.5 rounded-xl border border-selva-200 text-sm" />
+                </div>
+              </div>
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-selva-800 hover:bg-selva-900 text-white font-bold text-sm transition cursor-pointer">
+                Guardar Cambios en Perfil
+              </button>
+            </form>
+          </div>
+
+          <!-- Carné Universitario Digital -->
+          <div class="lg:col-span-5">
+            <div class="bg-gradient-to-br from-selva-950 via-selva-900 to-selva-700 text-white rounded-3xl p-6 shadow-xl border border-selva-600/40 relative overflow-hidden">
+              <div class="flex items-center justify-between border-b border-white/15 pb-4">
+                <div>
+                  <span class="text-[10px] uppercase tracking-[0.24em] text-selva-300 font-bold block">INTRANET</span>
+                  <span class="text-lg font-extrabold">Amazon Blog · Carné Digital</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-selva-200">2026</span>
+              </div>
+              <div class="my-5 flex items-center gap-4">
+                <div id="card-avatar" class="w-16 h-16 rounded-2xl bg-selva-400 text-selva-950 font-black text-xl flex items-center justify-center shrink-0">
+                  MF
+                </div>
+                <div>
+                  <p id="card-name" class="font-extrabold text-lg leading-snug">Estudiante</p>
+                  <p id="card-career" class="text-xs text-selva-200 mt-0.5">Ingeniería Civil</p>
+                  <p id="card-city" class="text-[11px] text-selva-300 mt-1">Bagua, Amazonas</p>
+                </div>
+              </div>
+              <div class="pt-4 border-t border-white/15 flex items-center justify-between text-xs">
+                <div>
+                  <span class="text-selva-300 block text-[10px] uppercase">Código de Estudiante</span>
+                  <span id="card-code" class="font-mono font-bold text-sm">2026104582</span>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-300 font-bold">ACTIVO</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT DE LA APLICACIÓN (100% AUTOCONTENIDO)
+       ========================================================= -->
+  <script>
+    (function () {
+      // 1. Base de datos de asignaturas por cada una de las 6 carreras
+      const CAREER_COURSES = {
+        'Ingeniería Civil': [
+          { code: 'IC-401', name: 'Mecánica de Suelos y Cimentaciones', teacher: 'Ing. Carlos Mendoza', credits: 4, schedule: 'Lun y Mié · 08:00 - 10:00', attendance: 96, p1: 16, p2: 17, pr: 16 },
+          { code: 'IC-402', name: 'Hidráulica Fluvial Amazónica', teacher: 'Dra. Elena Ríos', credits: 4, schedule: 'Mar y Jue · 10:00 - 12:00', attendance: 92, p1: 15, p2: 16, pr: 17 },
+          { code: 'IC-403', name: 'Topografía y Geomática Aplicada', teacher: 'Ing. Jorge Tello', credits: 4, schedule: 'Vie · 08:00 - 12:00', attendance: 98, p1: 18, p2: 17, pr: 18 },
+          { code: 'IC-404', name: 'Resistencia de Materiales II', teacher: 'MSc. Luis Paredes', credits: 4, schedule: 'Lun y Mié · 14:00 - 16:00', attendance: 90, p1: 14, p2: 15, pr: 16 },
+          { code: 'IC-405', name: 'Gestión Ambiental en Obras Civiles', teacher: 'Dra. Sofía Vargas', credits: 4, schedule: 'Jue · 14:00 - 17:00', attendance: 95, p1: 17, p2: 18, pr: 17 }
+        ],
+        'Enfermería': [
+          { code: 'EN-301', name: 'Salud Comunitaria e Interculturalidad', teacher: 'Lic. Rosa Aguilar', credits: 4, schedule: 'Lun y Mié · 08:00 - 10:00', attendance: 98, p1: 17, p2: 18, pr: 18 },
+          { code: 'EN-302', name: 'Enfermería en Salud del Adulto', teacher: 'Mg. Patricia Chávez', credits: 5, schedule: 'Mar y Jue · 08:00 - 11:00', attendance: 95, p1: 16, p2: 16, pr: 17 },
+          { code: 'EN-303', name: 'Farmacología Clínica', teacher: 'Q.F. Raúl Salazar', credits: 4, schedule: 'Vie · 09:00 - 12:00', attendance: 92, p1: 15, p2: 16, pr: 15 },
+          { code: 'EN-304', name: 'Epidemiología Tropical Amazónica', teacher: 'Dr. Marcos Guevara', credits: 4, schedule: 'Mar · 14:00 - 17:00', attendance: 96, p1: 17, p2: 17, pr: 18 },
+          { code: 'EN-305', name: 'Bioética y Deontología en Salud', teacher: 'Mg. Carmen Dávila', credits: 3, schedule: 'Jue · 15:00 - 17:00', attendance: 94, p1: 16, p2: 18, pr: 17 }
+        ],
+        'Biotecnología': [
+          { code: 'BT-301', name: 'Biología Molecular y Genética', teacher: 'Dr. Andrés Lozano', credits: 4, schedule: 'Lun y Mié · 08:00 - 10:30', attendance: 97, p1: 17, p2: 18, pr: 18 },
+          { code: 'BT-302', name: 'Biotecnología Vegetal Amazónica', teacher: 'Dra. Lucia Torres', credits: 4, schedule: 'Mar y Jue · 09:00 - 11:30', attendance: 95, p1: 18, p2: 17, pr: 19 },
+          { code: 'BT-303', name: 'Microbiología Industrial', teacher: 'MSc. Pedro Rojas', credits: 4, schedule: 'Vie · 08:00 - 12:00', attendance: 93, p1: 15, p2: 16, pr: 17 },
+          { code: 'BT-304', name: 'Bioinformática y Análisis Genómico', teacher: 'Ing. Diana Castañeda', credits: 4, schedule: 'Lun · 14:00 - 17:00', attendance: 91, p1: 16, p2: 16, pr: 17 },
+          { code: 'BT-305', name: 'Bioprospección de Recursos Naturales', teacher: 'Dr. Héctor Núñez', credits: 4, schedule: 'Mié · 14:00 - 17:00', attendance: 96, p1: 17, p2: 18, pr: 18 }
+        ],
+        'Administración de Empresas': [
+          { code: 'AD-301', name: 'Gestión de Agronegocios Amazónicos', teacher: 'Mg. Ricardo Campos', credits: 4, schedule: 'Lun y Mié · 08:00 - 10:00', attendance: 95, p1: 16, p2: 17, pr: 17 },
+          { code: 'AD-302', name: 'Finanzas Corporativas y Proyectos', teacher: 'CPC. Ana Valverde', credits: 4, schedule: 'Mar y Jue · 10:00 - 12:00', attendance: 92, p1: 15, p2: 16, pr: 16 },
+          { code: 'AD-303', name: 'Marketing Digital e Innovación', teacher: 'Lic. Diego Morales', credits: 4, schedule: 'Vie · 09:00 - 12:00', attendance: 97, p1: 18, p2: 17, pr: 18 },
+          { code: 'AD-304', name: 'Comercio Exterior y Exportación', teacher: 'Mg. Valeria Soto', credits: 4, schedule: 'Mar · 14:00 - 17:00', attendance: 94, p1: 16, p2: 17, pr: 17 },
+          { code: 'AD-305', name: 'Liderazgo y Talento Humano', teacher: 'Psi. Mónica Pérez', credits: 4, schedule: 'Jue · 14:00 - 17:00', attendance: 96, p1: 17, p2: 18, pr: 18 }
+        ],
+        'Educación Tecnológica': [
+          { code: 'ET-301', name: 'Didáctica de las TIC en Educación', teacher: 'Mg. Fernando Silva', credits: 4, schedule: 'Lun y Mié · 08:00 - 10:00', attendance: 98, p1: 18, p2: 18, pr: 19 },
+          { code: 'ET-302', name: 'Desarrollo de Recursos Web Educativos', teacher: 'Ing. Paola Huamán', credits: 4, schedule: 'Mar y Jue · 09:00 - 11:30', attendance: 96, p1: 17, p2: 18, pr: 18 },
+          { code: 'ET-303', name: 'Educación Intercultural Bilingüe', teacher: 'Dra. Juana Wampiu', credits: 4, schedule: 'Vie · 08:00 - 11:00', attendance: 95, p1: 17, p2: 17, pr: 18 },
+          { code: 'ET-304', name: 'Evaluación por Competencias', teacher: 'Mg. César Delgado', credits: 4, schedule: 'Lun · 14:00 - 17:00', attendance: 93, p1: 16, p2: 16, pr: 17 },
+          { code: 'ET-305', name: 'Robótica y Pensamiento Computacional', teacher: 'Ing. Kevin Cruz', credits: 4, schedule: 'Mié · 14:00 - 17:00', attendance: 97, p1: 18, p2: 17, pr: 18 }
+        ],
+        'Derecho': [
+          { code: 'DE-301', name: 'Derecho Ambiental y Recursos Naturales', teacher: 'Dr. Alberto Ramírez', credits: 4, schedule: 'Lun y Mié · 08:00 - 10:00', attendance: 96, p1: 17, p2: 17, pr: 18 },
+          { code: 'DE-302', name: 'Derechos de los Pueblos Indígenas', teacher: 'Dra. Beatriz Chumpi', credits: 4, schedule: 'Mar y Jue · 10:00 - 12:00', attendance: 98, p1: 18, p2: 18, pr: 18 },
+          { code: 'DE-303', name: 'Derecho Civil: Obligaciones y Contratos', teacher: 'Mg. Óscar Medina', credits: 4, schedule: 'Vie · 08:00 - 11:00', attendance: 92, p1: 15, p2: 16, pr: 16 },
+          { code: 'DE-304', name: 'Derecho Procesal Penal', teacher: 'Dr. Gonzalo Linares', credits: 4, schedule: 'Mar · 14:00 - 17:00', attendance: 94, p1: 16, p2: 17, pr: 16 },
+          { code: 'DE-305', name: 'Argumentación Jurídica y Litigación', teacher: 'Mg. Natalia Cruzado', credits: 4, schedule: 'Jue · 14:00 - 17:00', attendance: 95, p1: 17, p2: 17, pr: 18 }
+        ]
+      };
+
+      // 2. Estado inicial de Pagos y Blog
+      let paymentsData = [
+        { id: 'PAG-001', concept: 'Matrícula Semestre 2026-II', date: '18 Ago 2026', amount: 'S/ 120.00', status: 'Pagado' },
+        { id: 'PAG-002', concept: 'Cuota Académica 01 · Septiembre', date: '15 Sep 2026', amount: 'S/ 180.00', status: 'Pagado' },
+        { id: 'PAG-003', concept: 'Cuota Académica 02 · Octubre', date: '15 Oct 2026', amount: 'S/ 180.00', status: 'Pagado' },
+        { id: 'PAG-004', concept: 'Cuota Académica 03 · Noviembre', date: '15 Nov 2026', amount: 'S/ 180.00', status: 'Pendiente' }
+      ];
+
+      let blogPosts = [
+        {
+          title: 'Plataformas Web Educativas en Instituciones de Bagua',
+          category: 'Innovación Juvenil',
+          author: 'Comité Académico Amazon Blog',
+          date: 'Hoy',
+          summary: 'Guía práctica sobre arquitectura web, accesibilidad y recursos digitales para fortalecer el aprendizaje en la región Amazonas.'
+        },
+        {
+          title: 'Bio-innovación con Cacao Nativo y Café de Altura',
+          category: 'Investigación Amazónica',
+          author: 'Laboratorio de Biotecnología',
+          date: 'Hace 2 días',
+          summary: 'Estudio interdisciplinario sobre cadenas de valor sostenibles desarrolladas por jóvenes investigadores de Bagua.'
+        },
+        {
+          title: 'Normas APA 7.ª Edición: Manual Rápido para Estudiantes',
+          category: 'Biblioteca Digital',
+          author: 'Biblioteca Central Virtual',
+          date: 'Hace 4 días',
+          summary: 'Plantillas de citación, referencias bibliográficas y estructura de trabajos académicos universitarios.'
+        }
+      ];
+
+      let currentStudent = null;
+
+      // 3. Carrusel automático cada 2.5 segundos + Flechas manuales
+      const slides = document.querySelectorAll('.carousel-slide');
+      const dots = document.querySelectorAll('#carousel-dots button');
+      let currentSlide = 0;
+      let carouselTimer = null;
+
+      function goToSlide(index) {
+        currentSlide = (index + slides.length) % slides.length;
+        slides.forEach((slide, idx) => {
+          if (idx === currentSlide) {
+            slide.classList.remove('opacity-0', 'pointer-events-none');
+            slide.classList.add('opacity-100');
+          } else {
+            slide.classList.remove('opacity-100');
+            slide.classList.add('opacity-0', 'pointer-events-none');
+          }
+        });
+        dots.forEach((dot, idx) => {
+          if (idx === currentSlide) {
+            dot.classList.remove('w-2', 'bg-white/45');
+            dot.classList.add('w-2.5', 'bg-white');
+          } else {
+            dot.classList.remove('w-2.5', 'bg-white');
+            dot.classList.add('w-2', 'bg-white/45');
+          }
+        });
+      }
+
+      function startCarousel() {
+        stopCarousel();
+        carouselTimer = setInterval(() => {
+          goToSlide(currentSlide + 1);
+        }, 2500);
+      }
+
+      function stopCarousel() {
+        if (carouselTimer) clearInterval(carouselTimer);
+      }
+
+      document.getElementById('carousel-prev').addEventListener('click', () => {
+        goToSlide(currentSlide - 1);
+        startCarousel();
+      });
+
+      document.getElementById('carousel-next').addEventListener('click', () => {
+        goToSlide(currentSlide + 1);
+        startCarousel();
+      });
+
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+          goToSlide(Number(dot.dataset.slide));
+          startCarousel();
+        });
+      });
+
+      startCarousel();
+
+      // 4. Utilidad Toast
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-message').textContent = msg;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 3000);
+      }
+
+      // 5. Iniciales de avatar
+      function getInitials(name) {
+        return name
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((n) => n[0]?.toUpperCase() || '')
+          .join('') || 'AB';
+      }
+
+      // 6. Renderizado de toda la intranet según el estudiante activo
+      function renderPortal() {
+        if (!currentStudent) return;
+
+        const initials = getInitials(currentStudent.fullName);
+        const courses = CAREER_COURSES[currentStudent.career] || CAREER_COURSES['Ingeniería Civil'];
+
+        // Actualizar barra lateral y perfil
+        document.getElementById('sidebar-avatar').textContent = initials;
+        document.getElementById('sidebar-name').textContent = currentStudent.fullName;
+        document.getElementById('sidebar-code').textContent = `Cód: ${currentStudent.code}`;
+        document.getElementById('sidebar-career').textContent = currentStudent.career;
+
+        document.getElementById('prof-name').value = currentStudent.fullName;
+        document.getElementById('prof-email').value = currentStudent.email;
+        document.getElementById('prof-code').value = currentStudent.code;
+        document.getElementById('prof-career').value = currentStudent.career;
+        document.getElementById('prof-city').value = currentStudent.city || 'Bagua, Amazonas';
+
+        document.getElementById('card-avatar').textContent = initials;
+        document.getElementById('card-name').textContent = currentStudent.fullName;
+        document.getElementById('card-career').textContent = currentStudent.career;
+        document.getElementById('card-city').textContent = currentStudent.city || 'Bagua, Amazonas';
+        document.getElementById('card-code').textContent = currentStudent.code;
+
+        // Calcular promedio ponderado
+        let totalWeighted = 0;
+        let totalCredits = 0;
+        let totalAttendance = 0;
+
+        courses.forEach((c) => {
+          const avg = Math.round((c.p1 + c.p2 + c.pr) / 3);
+          totalWeighted += avg * c.credits;
+          totalCredits += c.credits;
+          totalAttendance += c.attendance;
+        });
+
+        const weightedAvg = (totalWeighted / totalCredits).toFixed(2);
+        const avgAttendance = Math.round(totalAttendance / courses.length);
+
+        document.getElementById('kpi-average').textContent = weightedAvg;
+        document.getElementById('grades-table-avg').textContent = weightedAvg;
+        document.getElementById('kpi-courses').textContent = courses.length;
+        document.getElementById('kpi-attendance').textContent = `${avgAttendance}%`;
+
+        // Renderizar resumen de cursos en Dashboard
+        const dashCourses = document.getElementById('dashboard-courses-list');
+        dashCourses.innerHTML = courses
+          .map(
+            (c) => `
+          <div class="p-3.5 rounded-2xl bg-selva-50/70 border border-selva-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold text-selva-700">${c.code} · ${c.credits} Créditos</span>
+              <p class="font-bold text-sm text-selva-950">${c.name}</p>
+              <p class="text-xs text-slate-500">${c.teacher} · ${c.schedule}</p>
+            </div>
+            <span class="self-start sm:self-center px-3 py-1 rounded-full bg-white border border-selva-200 text-xs font-bold text-selva-800">
+              Asist. ${c.attendance}%
+            </span>
+          </div>
+        `
+          )
+          .join('');
+
+        // Renderizar tarjetas de Aula Virtual (Mis Clases)
+        const classesGrid = document.getElementById('classes-grid');
+        classesGrid.innerHTML = courses
+          .map(
+            (c) => `
+          <div class="bg-white rounded-3xl p-5 border border-selva-200/80 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-1 rounded-lg bg-selva-100 text-selva-900 font-mono text-xs font-bold">${c.code}</span>
+                <span class="text-xs font-semibold text-emerald-700">Asistencia: ${c.attendance}%</span>
+              </div>
+              <h4 class="font-bold text-base text-selva-950">${c.name}</h4>
+              <p class="text-xs text-slate-500 mt-1">Docente: <strong class="text-slate-700">${c.teacher}</strong></p>
+              <p class="text-xs text-slate-500 mt-0.5">Horario: ${c.schedule}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
+              <button type="button" onclick="registerAttendance('${c.code}')" class="flex-1 py-2 px-3 rounded-xl bg-selva-700 hover:bg-selva-800 text-white text-xs font-bold transition cursor-pointer">
+                Marcar Asistencia Hoy
+              </button>
+              <button type="button" onclick="downloadSyllabus('${c.name}')" class="py-2 px-3 rounded-xl bg-selva-50 hover:bg-selva-100 text-selva-900 border border-selva-200 text-xs font-bold transition cursor-pointer">
+                Sílabo
+              </button>
+            </div>
+          </div>
+        `
+          )
+          .join('');
+
+        // Renderizar Tabla de Notas
+        const gradesTbody = document.getElementById('grades-tbody');
+        gradesTbody.innerHTML = courses
+          .map((c) => {
+            const avg = Math.round((c.p1 + c.p2 + c.pr) / 3);
+            const approved = avg >= 11;
+            return `
+            <tr class="hover:bg-selva-50/40">
+              <td class="py-3.5 px-4">
+                <p class="font-bold text-slate-800">${c.name}</p>
+                <span class="text-xs text-slate-400">${c.code} · ${c.teacher}</span>
+              </td>
+              <td class="py-3.5 px-4 text-center font-semibold">${c.credits}</td>
+              <td class="py-3.5 px-4 text-center">${c.p1}</td>
+              <td class="py-3.5 px-4 text-center">${c.p2}</td>
+              <td class="py-3.5 px-4 text-center">${c.pr}</td>
+              <td class="py-3.5 px-4 text-center font-extrabold text-selva-900">${avg}</td>
+              <td class="py-3.5 px-4 text-center">
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${approved ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">
+                  ${approved ? 'Aprobado' : 'Desaprobado'}
+                </span>
+              </td>
+            </tr>
+          `;
+          })
+          .join('');
+
+        renderPayments();
+        renderBlog();
+      }
+
+      // 7. Renderizar Pagos
+      function renderPayments() {
+        const pendingCount = paymentsData.filter((p) => p.status === 'Pendiente').length;
+        document.getElementById('kpi-payments').textContent = pendingCount === 0 ? 'Al día' : `${pendingCount} Pendiente`;
+
+        const list = document.getElementById('payments-list');
+        list.innerHTML = paymentsData
+          .map(
+            (p) => `
+          <div class="p-4 rounded-2xl border ${p.status === 'Pagado' ? 'border-selva-200 bg-selva-50/40' : 'border-amber-200 bg-amber-50/50'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-mono text-slate-400">${p.id} · Vencimiento: ${p.date}</span>
+              <p class="font-bold text-sm text-slate-800">${p.concept}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-extrabold text-base text-selva-950">${p.amount}</span>
+              ${
+                p.status === 'Pagado'
+                  ? `<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">✓ Pagado</span>`
+                  : `<button type="button" onclick="payItem('${p.id}')" class="px-4 py-2 rounded-xl bg-selva-700 hover:bg-selva-800 text-white text-xs font-bold transition cursor-pointer">Pagar Ahora</button>`
+              }
+            </div>
+          </div>
+        `
+          )
+          .join('');
+      }
+
+      // 8. Renderizar Blog
+      function renderBlog(filter = '') {
+        const grid = document.getElementById('blog-posts-grid');
+        const q = filter.toLowerCase();
+        const filtered = blogPosts.filter(
+          (b) =>
+            b.title.toLowerCase().includes(q) ||
+            b.category.toLowerCase().includes(q) ||
+            b.summary.toLowerCase().includes(q)
+        );
+
+        grid.innerHTML = filtered
+          .map(
+            (post) => `
+          <article class="bg-white rounded-3xl p-5 border border-selva-200/80 shadow-sm flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-2.5 py-1 rounded-full bg-selva-100 text-selva-800 text-[11px] font-bold mb-2.5">
+                ${post.category}
+              </span>
+              <h4 class="font-bold text-base text-selva-950 leading-snug">${post.title}</h4>
+              <p class="text-xs text-slate-600 mt-2 leading-relaxed">${post.summary}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+              <span>Por <strong class="text-slate-600">${post.author}</strong></span>
+              <span>${post.date}</span>
+            </div>
+          </article>
+        `
+          )
+          .join('');
+      }
+
+      // 9. Acciones globales interactivas
+      window.registerAttendance = function (code) {
+        const courses = CAREER_COURSES[currentStudent.career];
+        const found = courses.find((c) => c.code === code);
+        if (found && found.attendance < 100) {
+          found.attendance = Math.min(100, found.attendance + 1);
+          renderPortal();
+        }
+        showToast(`Asistencia registrada en ${code}`);
+      };
+
+      window.downloadSyllabus = function (courseName) {
+        showToast(`Descargando sílabo oficial: ${courseName}`);
+      };
+
+      window.payItem = function (id) {
+        const item = paymentsData.find((p) => p.id === id);
+        if (item) {
+          item.status = 'Pagado';
+          renderPayments();
+          showToast(`Pago ${id} procesado correctamente`);
+        }
+      };
+
+      // 10. Navegación entre secciones
+      const SECTION_TITLES = {
+        dashboard: ['Panel Principal del Estudiante', 'Bienvenido a tu ecosistema académico intercultural.'],
+        classes: ['Mis Clases y Aula Virtual', 'Asignaturas matriculadas, docentes, horarios y asistencia.'],
+        grades: ['Mis Notas y Récord Académico', 'Calificaciones detalladas por unidad y promedio ponderado.'],
+        payments: ['Mis Pagos y Boletas', 'Control de cuotas académicas y comprobantes electrónicos.'],
+        blog: ['Amazon Blog & Biblioteca Digital', 'Publicaciones académicas e investigación estudiantil en Bagua.'],
+        profile: ['Mi Perfil Editable', 'Actualiza tu información institucional y visualiza tu carné digital.']
+      };
+
+      window.switchSection = function (sectionKey) {
+        document.querySelectorAll('.portal-section').forEach((sec) => sec.classList.add('hidden'));
+        const target = document.getElementById(`section-${sectionKey}`);
+        if (target) target.classList.remove('hidden');
+
+        document.querySelectorAll('.nav-item').forEach((btn) => {
+          if (btn.dataset.section === sectionKey) {
+            btn.classList.add('bg-selva-600', 'text-white', 'shadow-sm', 'font-semibold');
+            btn.classList.remove('text-selva-100', 'hover:bg-selva-800', 'font-medium');
+          } else {
+            btn.classList.remove('bg-selva-600', 'text-white', 'shadow-sm', 'font-semibold');
+            btn.classList.add('text-selva-100', 'hover:bg-selva-800', 'font-medium');
+          }
+        });
+
+        const [title, subtitle] = SECTION_TITLES[sectionKey] || ['Amazon Blog', ''];
+        document.getElementById('page-title').textContent = title;
+        document.getElementById('page-subtitle').textContent = subtitle;
+
+        closeMobileMenu();
+      };
+
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.addEventListener('click', () => switchSection(btn.dataset.section));
+      });
+
+      // 11. Menú móvil
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+
+      function openMobileMenu() {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      }
+
+      function closeMobileMenu() {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+
+      document.getElementById('mobile-menu-btn').addEventListener('click', openMobileMenu);
+      backdrop.addEventListener('click', closeMobileMenu);
+
+      // 12. Manejo de Login y Demo
+      function enterPortal(studentData) {
+        currentStudent = studentData;
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('portal-app').classList.remove('hidden');
+        renderPortal();
+        switchSection('dashboard');
+        showToast(`Bienvenido(a), ${currentStudent.fullName}`);
+      }
+
+      document.getElementById('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        enterPortal({
+          fullName: document.getElementById('login-fullname').value.trim(),
+          email: document.getElementById('login-email').value.trim(),
+          code: document.getElementById('login-code').value.trim(),
+          career: document.getElementById('login-career').value,
+          city: 'Bagua, Amazonas'
+        });
+      });
+
+      document.getElementById('demo-login-btn').addEventListener('click', () => {
+        enterPortal({
+          fullName: 'María Fernanda Quispe Huamán',
+          email: 'mquispe@amazonblog.edu.pe',
+          code: '2026104582',
+          career: document.getElementById('login-career').value || 'Ingeniería Civil',
+          city: 'Bagua, Amazonas'
+        });
+      });
+
+      // 13. Publicar en Blog y Buscar
+      document.getElementById('blog-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('blog-title').value.trim();
+        const category = document.getElementById('blog-category').value;
+        const summary = document.getElementById('blog-summary').value.trim();
+        if (!title || !summary) return;
+
+        blogPosts.unshift({
+          title,
+          category,
+          author: currentStudent.fullName,
+          date: 'Ahora mismo',
+          summary
+        });
+
+        document.getElementById('blog-title').value = '';
+        document.getElementById('blog-summary').value = '';
+        renderBlog(document.getElementById('blog-search').value);
+        showToast('Artículo publicado en Amazon Blog');
+      });
+
+      document.getElementById('blog-search').addEventListener('input', (e) => {
+        renderBlog(e.target.value);
+      });
+
+      // 14. Guardar cambios de Perfil
+      document.getElementById('profile-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        currentStudent.fullName = document.getElementById('prof-name').value.trim();
+        currentStudent.email = document.getElementById('prof-email').value.trim();
+        currentStudent.code = document.getElementById('prof-code').value.trim();
+        currentStudent.career = document.getElementById('prof-career').value;
+        currentStudent.city = document.getElementById('prof-city').value.trim();
+        renderPortal();
+        showToast('Perfil y asignaturas actualizados');
+      });
+
+      // 15. Cerrar sesión
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        currentStudent = null;
+        document.getElementById('portal-app').classList.add('hidden');
+        document.getElementById('login-screen').classList.remove('hidden');
+        showToast('Sesión cerrada');
+      });
+    })();
+  </script>
+</body>
+</html>
